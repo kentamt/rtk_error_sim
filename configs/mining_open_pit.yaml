@@ -1,0 +1,68 @@
+# Open-pit mining: high walls cause periodic degraded fix / float, occasional
+# outages near loading zones, and correction-age driven drift episodes.
+
+rate_hz: 10
+frame_id: map
+random_seed: 7
+initial_mode: NORMAL_FIX
+
+modes:
+  normal_fix:
+    sigma_xy: 0.03
+    sigma_z: 0.07
+  degraded_fix:
+    sigma_xy: 0.15
+    sigma_z: 0.35
+  float:
+    sigma_xy: 0.8
+    sigma_z: 1.6
+  false_fix:
+    reported_sigma_xy: 0.03
+    reported_sigma_z: 0.07
+    bias_magnitude_range: [0.4, 2.5]
+    duration_range: [5.0, 25.0]
+  outage:
+    behavior: hold_last
+    duration_range: [1.0, 6.0]
+  drift:
+    rho: 0.995
+    drift_noise_sigma: 0.02
+    max_bias: 1.5
+    sigma_xy: 0.10
+    sigma_z: 0.25
+    status: FIX
+    duration_range: [30.0, 90.0]
+  jump:
+    jump_magnitude_range: [0.2, 2.0]
+    duration_range: [0.0, 0.0]
+
+state_machine:
+  transition_rate_per_sec:
+    normal_fix:
+      degraded_fix: 0.01
+      float: 0.003
+      outage: 0.002
+      jump: 0.001
+    degraded_fix:
+      normal_fix: 0.02
+      float: 0.02
+      drift: 0.005
+    float:
+      normal_fix: 0.05
+      false_fix: 0.005
+      outage: 0.02
+      jump: 0.005
+    false_fix:
+      float: 0.05
+      normal_fix: 0.05
+    outage:
+      float: 0.25
+    drift:
+      normal_fix: 0.02
+      float: 0.01
+    jump:
+      normal_fix: 30.0
+      float: 10.0
+
+scintillation:
+  enabled: false

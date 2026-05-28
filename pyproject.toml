@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rtk_error_sim"
+version = "0.1.0"
+description = "Positioning-level RTK-GNSS fault simulator for autonomous systems"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "rtk_error_sim contributors" }]
+keywords = ["gnss", "rtk", "simulation", "autonomous", "robotics", "localisation"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering",
+    "Intended Audience :: Science/Research",
+]
+dependencies = [
+    "numpy>=1.21",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.5"]
+dev = ["pytest>=7.0", "matplotlib>=3.5"]
+
+[project.scripts]
+rtk-error-sim = "rtk_error_sim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rtk_error_sim*"]
+exclude = ["tests*", "examples*", "configs*", "doc*", "_memory*"]
+
+[tool.setuptools.package-data]
+rtk_error_sim = ["py.typed"]

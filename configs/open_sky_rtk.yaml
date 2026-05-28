@@ -1,0 +1,52 @@
+# Open-sky RTK preset: mostly Normal Fix, rare Float, very rare Outage,
+# negligible False Fix. Reasonable for a clean rural-road test.
+
+rate_hz: 10
+frame_id: map
+random_seed: 42
+initial_mode: NORMAL_FIX
+
+modes:
+  normal_fix:
+    sigma_xy: 0.02
+    sigma_z: 0.05
+  degraded_fix:
+    sigma_xy: 0.08
+    sigma_z: 0.20
+  float:
+    sigma_xy: 0.6
+    sigma_z: 1.2
+  false_fix:
+    reported_sigma_xy: 0.02
+    reported_sigma_z: 0.05
+    bias_magnitude_range: [0.3, 1.5]
+    duration_range: [3.0, 10.0]
+  outage:
+    behavior: drop
+    duration_range: [0.5, 3.0]
+  jump:
+    jump_magnitude_range: [0.05, 0.8]
+    duration_range: [0.0, 0.0]
+
+state_machine:
+  transition_rate_per_sec:
+    normal_fix:
+      degraded_fix: 0.001
+      float: 0.0005
+      outage: 0.0002
+    degraded_fix:
+      normal_fix: 0.1
+      float: 0.005
+    float:
+      normal_fix: 0.20
+      false_fix: 0.0005
+      outage: 0.005
+    false_fix:
+      normal_fix: 0.10
+    outage:
+      float: 0.30
+    jump:
+      normal_fix: 50.0
+
+scintillation:
+  enabled: false

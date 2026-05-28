@@ -1,0 +1,58 @@
+# Low-latitude scintillation: long quiet periods broken by bursts that hugely
+# increase float, outage, cycle-slip and false-fix rates.
+
+rate_hz: 10
+frame_id: map
+random_seed: 123
+initial_mode: NORMAL_FIX
+
+modes:
+  normal_fix:
+    sigma_xy: 0.02
+    sigma_z: 0.05
+  float:
+    sigma_xy: 0.8
+    sigma_z: 1.5
+  false_fix:
+    reported_sigma_xy: 0.02
+    reported_sigma_z: 0.05
+    bias_magnitude_range: [0.3, 2.0]
+    duration_range: [3.0, 15.0]
+  outage:
+    behavior: drop
+    duration_range: [2.0, 10.0]
+  jump:
+    jump_magnitude_range: [0.2, 3.0]
+    duration_range: [0.0, 0.0]
+
+state_machine:
+  transition_rate_per_sec:
+    normal_fix:
+      float: 0.001
+      outage: 0.0005
+      jump: 0.0005
+    float:
+      normal_fix: 0.10
+      false_fix: 0.002
+      outage: 0.01
+      jump: 0.005
+    false_fix:
+      normal_fix: 0.05
+      float: 0.05
+    outage:
+      float: 0.20
+    jump:
+      normal_fix: 30.0
+      float: 10.0
+
+scintillation:
+  enabled: true
+  profile: bursty
+  burst_duration_range: [20.0, 120.0]
+  burst_interval_range: [180.0, 600.0]
+  intensity_range: [0.6, 1.0]
+  transition_scaling:
+    float: 20.0
+    outage: 25.0
+    false_fix: 10.0
+    jump: 15.0
